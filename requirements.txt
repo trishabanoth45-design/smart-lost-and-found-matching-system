@@ -18,3 +18,4 @@ Werkzeug
 email-validator
 # Utilities
 requests
+gunicorn

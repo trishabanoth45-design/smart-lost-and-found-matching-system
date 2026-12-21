@@ -14,8 +14,12 @@ DATABASE_PATH = os.path.join(
 
 
 class Config:
+    SECRET_KEY = os.environ.get(
+    "SECRET_KEY",
+    "development-key-change-this"
+)
 
-    SECRET_KEY = "smart-lost-found-secret-key"
+    
 
     SQLALCHEMY_DATABASE_URI = (
         "sqlite:///" + DATABASE_PATH.replace("\\", "/")
