@@ -1,0 +1,45 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<h1>Welcome, {{ current_user.name }}!</h1>
+<p>Manage your lost and found reports here.</p>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h2>{{ lost_count }}</h2>
+        <p>Lost Items</p>
+    </div>
+
+    <div class="stat-card">
+        <h2>{{ found_count }}</h2>
+        <p>Found Items</p>
+    </div>
+</div>
+
+<div class="action-grid">
+    <a href="/report/lost" class="btn primary">+ Report Lost Item</a>
+    <a href="/report/found" class="btn secondary">+ Report Found Item</a>
+    <a href="/matches" class="btn secondary">View AI Matches</a>
+</div>
+
+<h2>My Reports</h2>
+
+{% for item in reports %}
+<div class="report-card">
+    <div>
+        <h3>{{ item.name }}</h3>
+        <p>{{ item.item_type }} | {{ item.category }}</p>
+        <p>{{ item.location }} | {{ item.item_date }}</p>
+    </div>
+    <span class="tag">{{ item.status }}</span>
+</div>
+{% else %}
+<p>No reports submitted yet.</p>
+{% endfor %}
+
+{% endblock %}
+

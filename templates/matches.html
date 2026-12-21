@@ -1,0 +1,45 @@
+
+{% extends "base.html" %}
+
+{% block title %}AI Matching Results{% endblock %}
+
+{% block content %}
+
+<h1>AI Matching Results</h1>
+<p>Possible matches identified by our intelligent matching engine.</p>
+
+{% for match in match_data %}
+
+<div class="match-card">
+
+    <div class="match-score">
+        {{ match.score }}% Similarity
+    </div>
+
+    <h3>{{ match.lost.name }} ↔ {{ match.found.name }}</h3>
+
+    <p><strong>Lost:</strong> {{ match.lost.name }}</p>
+    <p><strong>Found:</strong> {{ match.found.name }}</p>
+
+    <p><strong>Category:</strong> {{ match.other_item.category }}</p>
+    <p><strong>Color:</strong> {{ match.other_item.color }}</p>
+    <p><strong>Location:</strong> {{ match.other_item.location }}</p>
+
+    <p><strong>Reported by:</strong> {{ match.owner.name }}</p>
+
+    <p class="notice">
+        This is an AI-generated suggestion, not proof of ownership.
+    </p>
+
+</div>
+
+{% else %}
+
+<div class="empty-state">
+    <h2>No matches found yet.</h2>
+    <p>We will display possible matches when suitable reports are available.</p>
+</div>
+
+{% endfor %}
+
+{% endblock %}

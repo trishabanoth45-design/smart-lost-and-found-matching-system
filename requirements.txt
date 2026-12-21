@@ -1,0 +1,20 @@
+Flask
+Flask-SQLAlchemy
+PyMySQL
+python-dotenv
+Pillow
+sentence-transformers
+torch
+transformers
+faiss-cpu
+numpy
+Flask-Login
+Flask-WTF
+scikit-learn
+faiss-cpu
+ImageHash
+# Security and Validation
+Werkzeug
+email-validator
+# Utilities
+requests

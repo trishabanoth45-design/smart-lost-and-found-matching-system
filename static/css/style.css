@@ -1,0 +1,284 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #172554;
+    line-height: 1.6;
+}
+
+.navbar {
+    background: #101d3a;
+    color: white;
+    padding: 18px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #42dbc5;
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+}
+
+.nav-links a:hover {
+    color: #42dbc5;
+}
+
+.container {
+    width: 90%;
+    max-width: 1150px;
+    margin: 40px auto;
+    min-height: 70vh;
+}
+
+.hero {
+    background: linear-gradient(120deg, #101d3a, #176d78);
+    color: white;
+    padding: 90px 45px;
+    border-radius: 18px;
+}
+
+.hero h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1.2;
+    margin: 20px 0;
+}
+
+.hero h1 span {
+    color: #42dbc5;
+}
+
+.hero p {
+    max-width: 600px;
+    color: #dce8f2;
+    margin-bottom: 25px;
+}
+
+.tag {
+    color: #087d75;
+    background: #d9f8f1;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.hero-buttons,
+.action-grid {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+.btn {
+    padding: 12px 22px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+}
+
+.primary {
+    background: #13b8a6;
+    color: white;
+}
+
+.secondary {
+    background: #e1f3f4;
+    color: #12636a;
+}
+
+.btn:hover {
+    opacity: 0.85;
+}
+
+.full {
+    width: 100%;
+    margin-top: 18px;
+}
+
+.features {
+    margin-top: 55px;
+    text-align: center;
+}
+
+.features h2 {
+    margin-bottom: 25px;
+}
+
+.feature-grid,
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.feature-card,
+.stat-card,
+.form-card,
+.match-card,
+.report-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+}
+
+.feature-card h3 {
+    color: #078b82;
+    margin-bottom: 10px;
+}
+
+.form-card {
+    width: 100%;
+    max-width: 450px;
+    margin: 30px auto;
+}
+
+.form-card.wide {
+    max-width: 650px;
+}
+
+.form-card h2 {
+    margin-bottom: 10px;
+}
+
+.form-card form {
+    margin-top: 20px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 14px 0 6px;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d4dce8;
+    border-radius: 7px;
+    background: white;
+    font-size: 15px;
+}
+
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.stat-card {
+    border-left: 5px solid #13b8a6;
+}
+
+.stat-card h2 {
+    font-size: 35px;
+    color: #078b82;
+}
+
+.report-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin: 15px 0;
+    flex-wrap: wrap;
+}
+
+.match-card {
+    margin: 20px 0;
+    border-left: 5px solid #13b8a6;
+}
+
+.match-score {
+    color: #078b82;
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.notice {
+    background: #fff6df;
+    padding: 10px;
+    margin-top: 15px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.empty-state {
+    background: white;
+    padding: 40px;
+    text-align: center;
+    border-radius: 12px;
+    margin-top: 25px;
+}
+
+.alert {
+    padding: 13px;
+    margin-bottom: 15px;
+    border-radius: 7px;
+}
+
+.success {
+    background: #d8f8e4;
+    color: #126c37;
+}
+
+.danger {
+    background: #ffe0e0;
+    color: #a11d1d;
+}
+
+footer {
+    background: #101d3a;
+    color: white;
+    text-align: center;
+    padding: 22px;
+}
+
+@media(max-width: 650px) {
+    .navbar {
+        flex-direction: column;
+    }
+
+    .nav-links {
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .hero {
+        padding: 45px 22px;
+    }
+
+    .container {
+        width: 94%;
+    }
+}

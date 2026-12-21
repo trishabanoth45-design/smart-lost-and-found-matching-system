@@ -1,0 +1,57 @@
+
+{% extends "base.html" %}
+
+{% block title %}FindIt AI | Home{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="hero-content">
+        <span class="tag">AI POWERED SMART MATCHING</span>
+
+        <h1>
+            Lost Something?<br>
+            <span>Let's Find It Together.</span>
+        </h1>
+
+        <p>
+            Our intelligent system connects lost and found
+            belongings using AI-powered text and image matching.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="/report/lost" class="btn primary">
+                Report Lost Item
+            </a>
+
+            <a href="/report/found" class="btn secondary">
+                Report Found Item
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="features">
+    <h2>How FindIt AI Works</h2>
+
+    <div class="feature-grid">
+
+        <div class="feature-card">
+            <h3>01. Report</h3>
+            <p>Submit details and pictures of your lost or found item.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>02. AI Matching</h3>
+            <p>AI compares descriptions, categories, colors and images.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>03. Reconnect</h3>
+            <p>View possible matches and verify item ownership.</p>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

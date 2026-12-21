@@ -1,0 +1,55 @@
+
+{% extends "base.html" %}
+
+{% block title %}Report {{ item_type }} Item{% endblock %}
+
+{% block content %}
+
+<div class="form-card wide">
+    <h2>Report {{ item_type }} Item</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <label>Item Name</label>
+        <input type="date" name="item_date"
+       max="{{ today }}" required>
+        <label>Category</label>
+        <select name="category" required>
+            <option value="">Select category</option>
+            <option>Electronics</option>
+            <option>Clothing</option>
+            <option>Wallet</option>
+            <option>Documents</option>
+            <option>Bags</option>
+            <option>Jewellery</option>
+            <option>Books</option>
+            <option>Accessories</option>
+            <option>Other</option>
+        </select>
+
+        <label>Item Color</label>
+        <input type="text" name="color" placeholder="Example: Black" required>
+
+        <label>Description</label>
+        <textarea name="description"
+                  placeholder="Describe the item and its unique features"
+                  required></textarea>
+
+        <label>Location</label>
+        <input type="text" name="location"
+               placeholder="Example: College Library" required>
+
+        <label>Date</label>
+        <input type="date" name="item_date" max="{{ '' }}" required>
+
+        <label>Upload Item Image</label>
+        <input type="file" name="image" accept=".png,.jpg,.jpeg,.webp">
+
+        <button type="submit" class="btn primary full">
+            Submit {{ item_type }} Report
+        </button>
+
+    </form>
+</div>
+
+{% endblock %}

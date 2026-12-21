@@ -1,0 +1,29 @@
+
+{% extends "base.html" %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+
+<div class="form-card">
+    <h2>Create Account</h2>
+    <p>Join FindIt AI to report and find belongings.</p>
+
+    <form method="POST">
+        <label>Full Name</label>
+        <input type="text" name="name" placeholder="Enter your name" required>
+
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="Enter email" required>
+
+        <label>Password</label>
+        <input type="password" name="password"
+               minlength="8" placeholder="Minimum 8 characters" required>
+
+        <button type="submit" class="btn primary full">Register</button>
+    </form>
+
+    <p>Already registered? <a href="/login">Login</a></p>
+</div>
+
+{% endblock %}

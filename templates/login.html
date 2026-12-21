@@ -1,0 +1,25 @@
+
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+
+<div class="form-card">
+    <h2>Welcome Back!</h2>
+    <p>Login to your FindIt AI account.</p>
+
+    <form method="POST">
+        <label>Email Address</label>
+        <input type="email" name="email" required>
+
+        <label>Password</label>
+        <input type="password" name="password" required>
+
+        <button type="submit" class="btn primary full">Login</button>
+    </form>
+
+    <p>New user? <a href="/register">Create an account</a></p>
+</div>
+
+{% endblock %}
