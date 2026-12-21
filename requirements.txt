@@ -1,21 +1,9 @@
 Flask
 Flask-SQLAlchemy
-PyMySQL
-python-dotenv
-Pillow
-sentence-transformers
-torch
-transformers
-faiss-cpu
-numpy
 Flask-Login
-Flask-WTF
-scikit-learn
-faiss-cpu
+Pillow
 ImageHash
-# Security and Validation
+scikit-learn
+numpy
 Werkzeug
-email-validator
-# Utilities
-requests
 gunicorn
