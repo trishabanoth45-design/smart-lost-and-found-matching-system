@@ -7,3 +7,4 @@ scikit-learn
 numpy
 Werkzeug
 gunicorn
+psycopg2-binary
