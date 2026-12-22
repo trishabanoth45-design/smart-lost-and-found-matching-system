@@ -833,9 +833,8 @@ def matches():
         })
 
     return render_template(
-    "report.html",
-    item_type=item_type.capitalize(),
-    today=datetime.utcnow().date().isoformat()
+    "matches.html",
+    match_data=match_data
 )
 
 
