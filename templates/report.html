@@ -1,55 +1,114 @@
 
 {% extends "base.html" %}
 
-{% block title %}Report {{ item_type }} Item{% endblock %}
+{% block title %}Report {{ item_type }} Item | FindIt AI{% endblock %}
 
 {% block content %}
 
 <div class="form-card wide">
+
     <h2>Report {{ item_type }} Item</h2>
+
+    <p class="form-description">
+        Enter the item details below to help us find possible matches.
+    </p>
 
     <form method="POST" enctype="multipart/form-data">
 
-        <label>Item Name</label>
-        <input type="date" name="item_date"
-       max="{{ today }}" required>
-        <label>Category</label>
-        <select name="category" required>
+        <!-- Item Name -->
+        <label for="name">Item Name</label>
+        <input
+            type="text"
+            id="name"
+            name="name"
+            placeholder="Example: Mobile Phone"
+            maxlength="100"
+            required
+        >
+
+        <!-- Category -->
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+
             <option value="">Select category</option>
-            <option>Electronics</option>
-            <option>Clothing</option>
-            <option>Wallet</option>
-            <option>Documents</option>
-            <option>Bags</option>
-            <option>Jewellery</option>
-            <option>Books</option>
-            <option>Accessories</option>
-            <option>Other</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Wallet">Wallet</option>
+            <option value="Documents">Documents</option>
+            <option value="Bags">Bags</option>
+            <option value="Jewellery">Jewellery</option>
+            <option value="Books">Books</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Other">Other</option>
+
         </select>
 
-        <label>Item Color</label>
-        <input type="text" name="color" placeholder="Example: Black" required>
+        <!-- Item Color -->
+        <label for="color">Item Color</label>
+        <input
+            type="text"
+            id="color"
+            name="color"
+            placeholder="Example: Black"
+            maxlength="50"
+            required
+        >
 
-        <label>Description</label>
-        <textarea name="description"
-                  placeholder="Describe the item and its unique features"
-                  required></textarea>
+        <!-- Description -->
+        <label for="description">Description</label>
+        <textarea
+            id="description"
+            name="description"
+            rows="5"
+            placeholder="Describe the item and its unique features"
+            required
+        ></textarea>
 
-        <label>Location</label>
-        <input type="text" name="location"
-               placeholder="Example: College Library" required>
+        <!-- Location -->
+        <label for="location">Location</label>
+        <input
+            type="text"
+            id="location"
+            name="location"
+            placeholder="Example: College Library"
+            maxlength="150"
+            required
+        >
 
-        <label>Date</label>
-        <input type="date" name="item_date" max="{{ '' }}" required>
+        <!-- Date -->
+        <label for="item_date">
+            Date {{ item_type }}
+        </label>
 
-        <label>Upload Item Image</label>
-        <input type="file" name="image" accept=".png,.jpg,.jpeg,.webp">
+        <input
+            type="date"
+            id="item_date"
+            name="item_date"
+            max="{{ today }}"
+            required
+        >
 
+        <!-- Upload Image -->
+        <label for="image">Upload Item Image</label>
+
+        <input
+            type="file"
+            id="image"
+            name="image"
+            accept=".png,.jpg,.jpeg,.webp"
+        >
+
+        <small>
+            Supported formats: PNG, JPG, JPEG and WEBP.
+        </small>
+
+        <!-- Submit -->
         <button type="submit" class="btn primary full">
             Submit {{ item_type }} Report
         </button>
 
     </form>
+
 </div>
 
 {% endblock %}

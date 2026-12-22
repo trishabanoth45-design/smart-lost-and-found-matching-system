@@ -402,6 +402,11 @@ def index():
 # 9. USER REGISTRATION
 # ==================================================
 
+
+# ==================================================
+# 9. USER REGISTRATION
+# ==================================================
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
 
@@ -419,15 +424,41 @@ def register():
             "password", ""
         )
 
-        if not name or not email or len(password) < 8:
+        confirm_password = request.form.get(
+            "confirm_password", ""
+        )
+
+        # Validate required fields
+        if not name or not email or not password or not confirm_password:
 
             flash(
-                "Enter your details and use a password of at least 8 characters.",
+                "Please complete all fields.",
                 "danger"
             )
 
             return redirect(url_for("register"))
 
+        # Validate password length
+        if len(password) < 8:
+
+            flash(
+                "Password must contain at least 8 characters.",
+                "danger"
+            )
+
+            return redirect(url_for("register"))
+
+        # Check whether passwords match
+        if password != confirm_password:
+
+            flash(
+                "Password and Confirm Password do not match.",
+                "danger"
+            )
+
+            return redirect(url_for("register"))
+
+        # Check existing email
         existing_user = User.query.filter_by(
             email=email
         ).first()
@@ -441,6 +472,7 @@ def register():
 
             return redirect(url_for("register"))
 
+        # Create new user with encrypted password hash
         user = User(
             name=name,
             email=email,
@@ -458,6 +490,7 @@ def register():
         return redirect(url_for("login"))
 
     return render_template("register.html")
+
 
 
 # ==================================================
@@ -800,9 +833,10 @@ def matches():
         })
 
     return render_template(
-        "matches.html",
-        match_data=match_data
-    )
+    "report.html",
+    item_type=item_type.capitalize(),
+    today=datetime.utcnow().date().isoformat()
+)
 
 
 # ==================================================
@@ -810,6 +844,7 @@ def matches():
 # ==================================================
 
 with app.app_context():
+
 
     db.create_all()
 
