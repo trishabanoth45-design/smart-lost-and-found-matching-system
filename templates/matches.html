@@ -1,45 +1,130 @@
 
 {% extends "base.html" %}
 
-{% block title %}AI Matching Results{% endblock %}
+{% block title %}AI Matching Results | FindIt AI{% endblock %}
 
 {% block content %}
 
 <h1>AI Matching Results</h1>
+
 <p>Possible matches identified by our intelligent matching engine.</p>
 
-{% for match in match_data %}
+{% if match_data %}
 
-<div class="match-card">
+    {% for match in match_data %}
 
-    <div class="match-score">
-        {{ match.score }}% Similarity
+    <div class="match-card">
+
+        <div class="match-score">
+            {{ "%.2f"|format(match.score) }}% Similarity
+        </div>
+
+        <h3>
+            {{ match.lost.name }} ↔ {{ match.found.name }}
+        </h3>
+
+        <div class="match-details">
+
+            <div>
+                <h4>Lost Item</h4>
+
+                <p><strong>Name:</strong> {{ match.lost.name }}</p>
+
+                <p><strong>Category:</strong> {{ match.lost.category }}</p>
+
+                <p><strong>Color:</strong> {{ match.lost.color }}</p>
+
+                <p><strong>Description:</strong>
+                    {{ match.lost.description }}
+                </p>
+
+                <p><strong>Location:</strong>
+                    {{ match.lost.location }}
+                </p>
+
+                <p><strong>Date:</strong>
+                    {{ match.lost.item_date }}
+                </p>
+
+                {% if match.lost.image %}
+                <img
+                    src="{{ url_for('static', filename='uploads/' ~ match.lost.image) }}"
+                    alt="Lost item"
+                    style="max-width:180px; border-radius:10px;"
+                >
+                {% endif %}
+
+            </div>
+
+            <hr>
+
+            <div>
+                <h4>Found Item</h4>
+
+                <p><strong>Name:</strong> {{ match.found.name }}</p>
+
+                <p><strong>Category:</strong> {{ match.found.category }}</p>
+
+                <p><strong>Color:</strong> {{ match.found.color }}</p>
+
+                <p><strong>Description:</strong>
+                    {{ match.found.description }}
+                </p>
+
+                <p><strong>Location:</strong>
+                    {{ match.found.location }}
+                </p>
+
+                <p><strong>Date:</strong>
+                    {{ match.found.item_date }}
+                </p>
+
+                {% if match.found.image %}
+                <img
+                    src="{{ url_for('static', filename='uploads/' ~ match.found.image) }}"
+                    alt="Found item"
+                    style="max-width:180px; border-radius:10px;"
+                >
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% if match.owner %}
+        <p>
+            <strong>Other report submitted by:</strong>
+            {{ match.owner.name }}
+        </p>
+        {% endif %}
+
+        <p>
+            <strong>Match Status:</strong>
+            {{ match.status }}
+        </p>
+
+        <p class="notice">
+            This is an AI-generated suggestion, not proof of ownership.
+            Please verify the item before claiming it.
+        </p>
+
     </div>
 
-    <h3>{{ match.lost.name }} ↔ {{ match.found.name }}</h3>
-
-    <p><strong>Lost:</strong> {{ match.lost.name }}</p>
-    <p><strong>Found:</strong> {{ match.found.name }}</p>
-
-    <p><strong>Category:</strong> {{ match.other_item.category }}</p>
-    <p><strong>Color:</strong> {{ match.other_item.color }}</p>
-    <p><strong>Location:</strong> {{ match.other_item.location }}</p>
-
-    <p><strong>Reported by:</strong> {{ match.owner.name }}</p>
-
-    <p class="notice">
-        This is an AI-generated suggestion, not proof of ownership.
-    </p>
-
-</div>
+    {% endfor %}
 
 {% else %}
 
-<div class="empty-state">
-    <h2>No matches found yet.</h2>
-    <p>We will display possible matches when suitable reports are available.</p>
-</div>
+    <div class="empty-state">
 
-{% endfor %}
+        <h2>No matches found yet.</h2>
+
+        <p>
+            We will display possible matches when suitable
+            reports are available.
+        </p>
+
+    </div>
+
+{% endif %}
 
 {% endblock %}

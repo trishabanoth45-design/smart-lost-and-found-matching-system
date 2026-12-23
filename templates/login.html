@@ -1,25 +1,51 @@
 
 {% extends "base.html" %}
 
-{% block title %}Login{% endblock %}
+{% block title %}Login | FindIt AI{% endblock %}
 
 {% block content %}
 
 <div class="form-card">
+
     <h2>Welcome Back!</h2>
+
     <p>Login to your FindIt AI account.</p>
 
-    <form method="POST">
-        <label>Email Address</label>
-        <input type="email" name="email" required>
+    <form method="POST" action="{{ url_for('login') }}">
 
-        <label>Password</label>
-        <input type="password" name="password" required>
+        <label for="email">Email Address</label>
 
-        <button type="submit" class="btn primary full">Login</button>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Enter your registered email"
+            autocomplete="email"
+            required
+        >
+
+        <label for="password">Password</label>
+
+        <input
+            type="password"
+            id="password"
+            name="password"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+            required
+        >
+
+        <button type="submit" class="btn primary full">
+            Login
+        </button>
+
     </form>
 
-    <p>New user? <a href="/register">Create an account</a></p>
+    <p>
+        New user?
+        <a href="{{ url_for('register') }}">Create an account</a>
+    </p>
+
 </div>
 
 {% endblock %}

@@ -6,16 +6,15 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 INSTANCE_DIR = os.path.join(BASE_DIR, "instance")
 os.makedirs(INSTANCE_DIR, exist_ok=True)
 
-DATABASE_PATH = os.path.join(
-    INSTANCE_DIR,
-    "lost_found.db"
-)
+UPLOAD_DIR = os.path.join(BASE_DIR, "static", "uploads")
+os.makedirs(UPLOAD_DIR, exist_ok=True)
 
-# Read PostgreSQL URL from Render environment variables
-DATABASE_URL = os.environ.get("DATABASE_URL")
+DATABASE_PATH = os.path.join(INSTANCE_DIR, "lost_found.db")
 
-# Render may provide postgres://, so convert it
-if DATABASE_URL and DATABASE_URL.startswith("postgres://"):
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+
+# Convert Render PostgreSQL URL
+if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace(
         "postgres://",
         "postgresql://",
@@ -30,7 +29,6 @@ class Config:
         "development-key-change-this"
     )
 
-    # PostgreSQL on Render, SQLite locally
     SQLALCHEMY_DATABASE_URI = (
         DATABASE_URL
         if DATABASE_URL
@@ -39,15 +37,14 @@ class Config:
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    UPLOAD_FOLDER = os.path.join(
-        BASE_DIR,
-        "static",
-        "uploads"
-    )
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True
+    }
+
+    UPLOAD_FOLDER = UPLOAD_DIR
 
     ALLOWED_EXTENSIONS = {
-        "png",
-        "jpg",
-        "jpeg",
-        "webp"
+        "png", "jpg", "jpeg", "webp"
     }
+
+    MAX_CONTENT_LENGTH = 5 * 1024 * 1024

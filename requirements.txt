@@ -1,10 +1,14 @@
+
 Flask
 Flask-SQLAlchemy
 Flask-Login
+psycopg2-binary
 Pillow
 ImageHash
 scikit-learn
 numpy
-Werkzeug
+scipy
 gunicorn
-psycopg2-binary
+Werkzeug
+python-dotenv
+email-validator

@@ -1,5 +1,6 @@
 
 import os
+import uuid
 from datetime import datetime
 from difflib import SequenceMatcher
 
@@ -9,7 +10,6 @@ from flask import (
 )
 
 from flask_sqlalchemy import SQLAlchemy
-
 from flask_login import (
     LoginManager, UserMixin, login_user,
     login_required, logout_user, current_user
@@ -18,8 +18,9 @@ from flask_login import (
 from werkzeug.security import (
     generate_password_hash, check_password_hash
 )
-
 from werkzeug.utils import secure_filename
+
+from sqlalchemy.exc import IntegrityError
 
 from PIL import Image, UnidentifiedImageError
 import imagehash
@@ -31,22 +32,27 @@ from config import Config
 
 
 # ==================================================
-# 1. FLASK APPLICATION CONFIGURATION
+# 1. FLASK CONFIGURATION
 # ==================================================
 
 app = Flask(__name__)
 app.config.from_object(Config)
 
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
-os.makedirs("instance", exist_ok=True)
 
-# Initialize database only once
+print(
+    "DATABASE TYPE:",
+    "PostgreSQL"
+    if app.config["SQLALCHEMY_DATABASE_URI"].startswith("postgresql")
+    else "SQLite"
+)
+
 db = SQLAlchemy(app)
 
-# Initialize Flask Login
 login_manager = LoginManager()
 login_manager.init_app(app)
 login_manager.login_view = "login"
+login_manager.login_message = "Please log in to continue."
 
 
 # ==================================================
@@ -62,13 +68,11 @@ class User(UserMixin, db.Model):
     email = db.Column(
         db.String(120),
         unique=True,
-        nullable=False
+        nullable=False,
+        index=True
     )
 
-    password = db.Column(
-        db.String(255),
-        nullable=False
-    )
+    password = db.Column(db.String(255), nullable=False)
 
 
 class Item(db.Model):
@@ -78,50 +82,27 @@ class Item(db.Model):
     user_id = db.Column(
         db.Integer,
         db.ForeignKey("user.id"),
-        nullable=False
+        nullable=False,
+        index=True
     )
 
-    item_type = db.Column(
-        db.String(20),
-        nullable=False
-    )
+    item_type = db.Column(db.String(20), nullable=False)
 
-    name = db.Column(
-        db.String(100),
-        nullable=False
-    )
+    name = db.Column(db.String(100), nullable=False)
 
-    category = db.Column(
-        db.String(50),
-        nullable=False
-    )
+    category = db.Column(db.String(50), nullable=False)
 
-    color = db.Column(
-        db.String(50),
-        nullable=False
-    )
+    color = db.Column(db.String(50), nullable=False)
 
-    description = db.Column(
-        db.Text,
-        nullable=False
-    )
+    description = db.Column(db.Text, nullable=False)
 
-    location = db.Column(
-        db.String(150),
-        nullable=False
-    )
+    location = db.Column(db.String(150), nullable=False)
 
-    item_date = db.Column(
-        db.Date,
-        nullable=False
-    )
+    item_date = db.Column(db.Date, nullable=False)
 
     image = db.Column(db.String(255))
 
-    status = db.Column(
-        db.String(30),
-        default="Open"
-    )
+    status = db.Column(db.String(30), default="Open")
 
     created_at = db.Column(
         db.DateTime,
@@ -145,14 +126,19 @@ class Match(db.Model):
         nullable=False
     )
 
-    score = db.Column(
-        db.Float,
-        nullable=False
-    )
+    score = db.Column(db.Float, nullable=False)
 
     status = db.Column(
         db.String(30),
         default="Suggested"
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            "lost_item_id",
+            "found_item_id",
+            name="unique_item_match"
+        ),
     )
 
 
@@ -163,11 +149,14 @@ class Match(db.Model):
 @login_manager.user_loader
 def load_user(user_id):
 
-    return db.session.get(User, int(user_id))
+    try:
+        return db.session.get(User, int(user_id))
+    except (ValueError, TypeError):
+        return None
 
 
 # ==================================================
-# 4. IMAGE VALIDATION
+# 4. IMAGE FUNCTIONS
 # ==================================================
 
 def allowed_file(filename):
@@ -202,17 +191,19 @@ def get_image_hash(filename):
         ValueError,
         UnidentifiedImageError
     ):
-
         return None
 
 
 # ==================================================
-# 5. AI TEXT SIMILARITY
+# 5. TEXT SIMILARITY USING TF-IDF
 # ==================================================
 
 def text_similarity(text1, text2):
 
-    if not text1.strip() or not text2.strip():
+    text1 = (text1 or "").strip().lower()
+    text2 = (text2 or "").strip().lower()
+
+    if not text1 or not text2:
         return 0.0
 
     try:
@@ -226,15 +217,14 @@ def text_similarity(text1, text2):
             [text1, text2]
         )
 
-        similarity = cosine_similarity(
+        score = cosine_similarity(
             matrix[0:1],
             matrix[1:2]
         )[0][0]
 
-        return float(similarity) * 100
+        return float(score) * 100
 
     except ValueError:
-
         return 0.0
 
 
@@ -244,27 +234,30 @@ def text_similarity(text1, text2):
 
 def compare_items(lost, found):
 
-    # Category similarity
     category_score = (
-        100
-        if lost.category.lower() == found.category.lower()
+        100 if lost.category.strip().lower()
+        == found.category.strip().lower()
         else 0
     )
 
-    # Color similarity
     color_score = (
-        100
-        if lost.color.lower() == found.color.lower()
-        else 0
+        100 if lost.color.strip().lower()
+        == found.color.strip().lower()
+        else SequenceMatcher(
+            None,
+            lost.color.lower(),
+            found.color.lower()
+        ).ratio() * 100
     )
 
-    # Name and description similarity
     lost_text = (
-        lost.name + " " + lost.description
+        f"{lost.name} {lost.category} "
+        f"{lost.color} {lost.description}"
     )
 
     found_text = (
-        found.name + " " + found.description
+        f"{found.name} {found.category} "
+        f"{found.color} {found.description}"
     )
 
     description_score = text_similarity(
@@ -272,14 +265,12 @@ def compare_items(lost, found):
         found_text
     )
 
-    # Location similarity
     location_score = SequenceMatcher(
         None,
-        lost.location.lower(),
-        found.location.lower()
+        lost.location.lower().strip(),
+        found.location.lower().strip()
     ).ratio() * 100
 
-    # Date proximity
     days_difference = abs(
         (lost.item_date - found.item_date).days
     )
@@ -289,7 +280,6 @@ def compare_items(lost, found):
         100 - days_difference * 10
     )
 
-    # Image similarity
     lost_hash = get_image_hash(lost.image)
     found_hash = get_image_hash(found.image)
 
@@ -301,31 +291,36 @@ def compare_items(lost, found):
         )
 
     else:
-
         image_score = 0
 
-    # Weighted matching score
-    final_score = (
+    # If images are unavailable, redistribute
+    # their weight across the other fields.
+    if lost_hash is not None and found_hash is not None:
 
-        category_score * 0.20
+        final_score = (
+            category_score * 0.20
+            + color_score * 0.10
+            + description_score * 0.30
+            + location_score * 0.15
+            + date_score * 0.10
+            + image_score * 0.15
+        )
 
-        + color_score * 0.10
+    else:
 
-        + description_score * 0.30
-
-        + location_score * 0.15
-
-        + date_score * 0.10
-
-        + image_score * 0.15
-
-    )
+        final_score = (
+            category_score * (0.20 / 0.85)
+            + color_score * (0.10 / 0.85)
+            + description_score * (0.30 / 0.85)
+            + location_score * (0.15 / 0.85)
+            + date_score * (0.10 / 0.85)
+        )
 
     return round(final_score, 2)
 
 
 # ==================================================
-# 7. FIND MATCHING ITEMS
+# 7. FIND AND SAVE MATCHES
 # ==================================================
 
 def find_matches(item):
@@ -346,9 +341,8 @@ def find_matches(item):
 
     for other in opposite_items:
 
-        # Do not match items belonging to same user
-        if other.user_id == item.user_id:
-            continue
+        # Do not skip same-user reports.
+        # This also allows testing with one account.
 
         if item.item_type == "Lost":
 
@@ -360,10 +354,13 @@ def find_matches(item):
             lost = other
             found = item
 
-        # Calculate matching percentage
         score = compare_items(lost, found)
 
-        # Save promising matches
+        print(
+            f"MATCH CHECK: Lost #{lost.id}, "
+            f"Found #{found.id}, Score: {score}%"
+        )
+
         if score >= 35:
 
             existing = Match.query.filter_by(
@@ -377,13 +374,14 @@ def find_matches(item):
 
             else:
 
-                match = Match(
+                new_match = Match(
                     lost_item_id=lost.id,
                     found_item_id=found.id,
-                    score=score
+                    score=score,
+                    status="Suggested"
                 )
 
-                db.session.add(match)
+                db.session.add(new_match)
 
     db.session.commit()
 
@@ -396,11 +394,6 @@ def find_matches(item):
 def index():
 
     return render_template("index.html")
-
-
-# ==================================================
-# 9. USER REGISTRATION
-# ==================================================
 
 
 # ==================================================
@@ -428,37 +421,37 @@ def register():
             "confirm_password", ""
         )
 
-        # Validate required fields
-        if not name or not email or not password or not confirm_password:
+        if not all([
+            name,
+            email,
+            password,
+            confirm_password
+        ]):
 
-            flash(
-                "Please complete all fields.",
-                "danger"
-            )
-
+            flash("Please complete all fields.", "danger")
             return redirect(url_for("register"))
 
-        # Validate password length
+        if "@" not in email or "." not in email.split("@")[-1]:
+
+            flash("Enter a valid email address.", "danger")
+            return redirect(url_for("register"))
+
         if len(password) < 8:
 
             flash(
                 "Password must contain at least 8 characters.",
                 "danger"
             )
-
             return redirect(url_for("register"))
 
-        # Check whether passwords match
         if password != confirm_password:
 
             flash(
-                "Password and Confirm Password do not match.",
+                "Passwords do not match.",
                 "danger"
             )
-
             return redirect(url_for("register"))
 
-        # Check existing email
         existing_user = User.query.filter_by(
             email=email
         ).first()
@@ -466,31 +459,52 @@ def register():
         if existing_user:
 
             flash(
-                "Email already registered.",
+                "This email is already registered. Please log in.",
                 "danger"
             )
+            return redirect(url_for("login"))
 
-            return redirect(url_for("register"))
-
-        # Create new user with encrypted password hash
         user = User(
             name=name,
             email=email,
             password=generate_password_hash(password)
         )
 
-        db.session.add(user)
-        db.session.commit()
+        try:
 
-        flash(
-            "Registration successful. Please log in.",
-            "success"
-        )
+            db.session.add(user)
+            db.session.commit()
 
-        return redirect(url_for("login"))
+            print("NEW USER REGISTERED:", user.email)
+
+            flash(
+                "Registration successful. Please log in.",
+                "success"
+            )
+
+            return redirect(url_for("login"))
+
+        except IntegrityError:
+
+            db.session.rollback()
+
+            flash(
+                "This email is already registered.",
+                "danger"
+            )
+
+        except Exception:
+
+            db.session.rollback()
+
+            app.logger.exception("Registration failed")
+
+            flash(
+                "Registration failed. Please try again.",
+                "danger"
+            )
 
     return render_template("register.html")
-
 
 
 # ==================================================
@@ -521,6 +535,10 @@ def login():
 
             login_user(user)
 
+            flash("Login successful.", "success")
+
+            print("USER LOGIN SUCCESS:", user.email)
+
             return redirect(url_for("dashboard"))
 
         flash(
@@ -532,7 +550,7 @@ def login():
 
 
 # ==================================================
-# 11. USER LOGOUT
+# 11. LOGOUT
 # ==================================================
 
 @app.route("/logout")
@@ -541,11 +559,13 @@ def logout():
 
     logout_user()
 
+    flash("You have logged out.", "success")
+
     return redirect(url_for("index"))
 
 
 # ==================================================
-# 12. USER DASHBOARD
+# 12. DASHBOARD
 # ==================================================
 
 @app.route("/dashboard")
@@ -589,31 +609,13 @@ def report(item_type):
 
     if request.method == "POST":
 
-        name = request.form.get(
-            "name", ""
-        ).strip()
+        name = request.form.get("name", "").strip()
+        category = request.form.get("category", "").strip()
+        color = request.form.get("color", "").strip()
+        description = request.form.get("description", "").strip()
+        location = request.form.get("location", "").strip()
+        date_value = request.form.get("item_date", "")
 
-        category = request.form.get(
-            "category", ""
-        ).strip()
-
-        color = request.form.get(
-            "color", ""
-        ).strip()
-
-        description = request.form.get(
-            "description", ""
-        ).strip()
-
-        location = request.form.get(
-            "location", ""
-        ).strip()
-
-        date_value = request.form.get(
-            "item_date", ""
-        )
-
-        # Validate required fields
         if not all([
             name,
             category,
@@ -627,10 +629,8 @@ def report(item_type):
                 "Please complete all required fields.",
                 "danger"
             )
-
             return redirect(request.url)
 
-        # Validate date
         try:
 
             item_date = datetime.strptime(
@@ -640,11 +640,7 @@ def report(item_type):
 
         except ValueError:
 
-            flash(
-                "Invalid date.",
-                "danger"
-            )
-
+            flash("Invalid date.", "danger")
             return redirect(request.url)
 
         if item_date > datetime.utcnow().date():
@@ -653,10 +649,8 @@ def report(item_type):
                 "Date cannot be in the future.",
                 "danger"
             )
-
             return redirect(request.url)
 
-        # Image upload
         image = request.files.get("image")
         filename = None
 
@@ -668,10 +662,8 @@ def report(item_type):
                     "Use PNG, JPG, JPEG or WEBP images.",
                     "danger"
                 )
-
                 return redirect(request.url)
 
-            # Verify image
             try:
 
                 image.stream.seek(0)
@@ -687,22 +679,15 @@ def report(item_type):
                 ValueError
             ):
 
-                flash(
-                    "Invalid image file.",
-                    "danger"
-                )
-
+                flash("Invalid image file.", "danger")
                 return redirect(request.url)
 
-            filename = secure_filename(
-                image.filename
-            )
+            safe_name = secure_filename(image.filename)
 
-            # Generate unique filename
             filename = (
                 f"{current_user.id}_"
-                f"{datetime.utcnow().timestamp()}_"
-                f"{filename}"
+                f"{uuid.uuid4().hex}_"
+                f"{safe_name}"
             )
 
             image.save(
@@ -712,41 +697,54 @@ def report(item_type):
                 )
             )
 
-        # Create item record
-        item = Item(
-
+        new_item = Item(
             user_id=current_user.id,
-
             item_type=item_type.capitalize(),
-
             name=name,
-
             category=category,
-
             color=color,
-
             description=description,
-
             location=location,
-
             item_date=item_date,
-
-            image=filename
-
+            image=filename,
+            status="Open"
         )
 
-        db.session.add(item)
-        db.session.commit()
+        try:
 
-        # Run AI matching
-        find_matches(item)
+            db.session.add(new_item)
+            db.session.commit()
 
-        flash(
-            "Report submitted! AI matching has been completed.",
-            "success"
-        )
+            print(
+                f"ITEM SAVED: ID={new_item.id}, "
+                f"TYPE={new_item.item_type}, "
+                f"USER={current_user.id}"
+            )
 
-        return redirect(url_for("matches"))
+            find_matches(new_item)
+
+            flash(
+                "Report saved and matching completed.",
+                "success"
+            )
+
+            return redirect(url_for("matches"))
+
+        except Exception:
+
+            db.session.rollback()
+
+            app.logger.exception(
+                "Report saving or matching failed"
+            )
+
+            flash(
+                "Could not complete your report. "
+                "Check the application logs.",
+                "danger"
+            )
+
+            return redirect(request.url)
 
     return render_template(
         "report.html",
@@ -770,6 +768,8 @@ def matches():
         item.id for item in user_items
     ]
 
+    match_data = []
+
     if item_ids:
 
         results = Match.query.filter(
@@ -781,76 +781,71 @@ def matches():
             Match.score.desc()
         ).all()
 
-    else:
+        for match in results:
 
-        results = []
+            lost = db.session.get(
+                Item,
+                match.lost_item_id
+            )
 
-    match_data = []
+            found = db.session.get(
+                Item,
+                match.found_item_id
+            )
 
-    for match in results:
+            if not lost or not found:
+                continue
 
-        lost = db.session.get(
-            Item,
-            match.lost_item_id
-        )
+            if lost.user_id == current_user.id:
+                other_item = found
+            else:
+                other_item = lost
 
-        found = db.session.get(
-            Item,
-            match.found_item_id
-        )
+            owner = db.session.get(
+                User,
+                other_item.user_id
+            )
 
-        if not lost or not found:
-            continue
+            match_data.append({
 
-        # Get the other person's item
-        if lost.user_id == current_user.id:
+                "lost": lost,
+                "found": found,
+                "other_item": other_item,
+                "owner": owner,
+                "score": match.score,
+                "status": match.status
 
-            other_item = found
+            })
 
-        else:
-
-            other_item = lost
-
-        owner = db.session.get(
-            User,
-            other_item.user_id
-        )
-
-        match_data.append({
-
-            "lost": lost,
-
-            "found": found,
-
-            "other_item": other_item,
-
-            "owner": owner,
-
-            "score": match.score,
-
-            "status": match.status
-
-        })
+    print(
+        f"DISPLAYING {len(match_data)} MATCHES "
+        f"FOR USER {current_user.id}"
+    )
 
     return render_template(
-    "matches.html",
-    match_data=match_data
-)
+        "matches.html",
+        match_data=match_data
+    )
 
 
 # ==================================================
-# 15. CREATE DATABASE TABLES
+# 15. DATABASE INITIALIZATION
 # ==================================================
 
 with app.app_context():
 
-
     db.create_all()
+
+    print("DATABASE TABLES INITIALIZED SUCCESSFULLY")
 
 
 # ==================================================
-# 16. RUN FLASK APPLICATION
+# 16. RUN APPLICATION
 # ==================================================
 
 if __name__ == "__main__":
-    app.run(debug=True)
+
+    app.run(
+        debug=True,
+        use_reloader=False
+    )
